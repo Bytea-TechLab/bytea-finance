@@ -1,0 +1,2 @@
+-- Migration 001: placeholder inicial (schema base ja esta em database/schema.sql)
+-- Novas alteracoes de esquema devem ser adicionadas como 002_descricao.sql, 003_descricao.sql, etc.

@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0f172a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="F0 Teste">
+  <title>F0 — Teste de Viabilidade na Hospedagem</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/icon-180.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <header class="topbar">
+    <h1>F0 — Teste de Hospedagem &amp; PWA</h1>
+    <p class="subtitle">Diagnóstico automático para validar InfinityFree, HTTPS, headers, banco, Service Worker e instalação PWA.</p>
+    <div class="meta-bar" id="meta-bar">Carregando ambiente…</div>
+  </header>
+
+  <main class="container">
+    <section class="actions">
+      <button type="button" id="btn-rerun" class="btn btn-primary">Reexecutar testes</button>
+      <button type="button" id="btn-copy" class="btn">Copiar resumo</button>
+      <button type="button" id="btn-install" class="btn btn-accent hidden">Instalar teste PWA</button>
+      <span id="copy-feedback" class="feedback" role="status" aria-live="polite"></span>
+    </section>
+
+    <section class="card notice" id="ios-hint" hidden>
+      <h2>Teste de instalação no iPhone (Safari)</h2>
+      <p>Toque em <strong>Compartilhar</strong> → <strong>Adicionar à Tela de Início</strong>. Depois abra o ícone criado e verifique se o campo "Modo de exibição" abaixo muda para <code>standalone</code>.</p>
+    </section>
+
+    <section id="results" class="results" aria-live="polite"></section>
+  </main>
+
+  <footer class="footer">
+    <p>Etapa F0 — Remova a pasta <code>f0-teste/</code> da hospedagem após preencher <code>docs/f0-resultado.md</code>.</p>
+  </footer>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

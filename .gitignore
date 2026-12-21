@@ -1,0 +1,30 @@
+# Credenciais, segredos e ambiente local
+config/config.local.php
+f0-teste/secret/config.local.php
+.env
+.env.*
+!.env.example
+mobile/.env
+mobile/.env.*
+!mobile/.env.example
+
+# Logs e builds
+logs/*.log
+dist/
+
+# Mobile Expo / React Native
+mobile/node_modules/
+mobile/.expo/
+mobile/dist/
+mobile/web-build/
+*.jks
+*.p8
+*.p12
+*.key
+*.mobileprovision
+*.orig.*
+
+# Dependencias e sistema
+node_modules/
+.DS_Store
+Thumbs.db
