@@ -146,7 +146,7 @@ button {
   padding-bottom: calc(var(--nav-height) + env(safe-area-inset-bottom) + 24px);
 }
 
-/* Navegacao inferior mobile flutuante em pill (inspirada no modelo Wallet) com safe area e alvos >= 44px */
+/* Navegacao inferior mobile flutuante em pill com indicador deslizante (sliding pill) */
 .app-nav {
   position: fixed;
   left: 12px;
@@ -163,7 +163,30 @@ button {
   box-shadow: var(--shadow-float);
 }
 
+.nav-sliding-pill {
+  position: absolute;
+  top: 5px;
+  bottom: 5px;
+  left: 6px;
+  width: calc((100% - 12px) / 5);
+  border-radius: var(--radius-pill);
+  background: var(--accent);
+  pointer-events: none;
+  z-index: 0;
+  transform: translateX(0%);
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.app-nav[data-active-index="0"] .nav-sliding-pill { transform: translateX(0%); }
+.app-nav[data-active-index="1"] .nav-sliding-pill { transform: translateX(100%); }
+.app-nav[data-active-index="2"] .nav-sliding-pill { transform: translateX(200%); }
+.app-nav[data-active-index="3"] .nav-sliding-pill { transform: translateX(300%); }
+.app-nav[data-active-index="4"] .nav-sliding-pill { transform: translateX(400%); }
+
 .nav-item {
+  position: relative;
+  z-index: 1;
   min-height: 48px;
   display: flex;
   flex-direction: column;
@@ -175,11 +198,10 @@ button {
   font-weight: 500;
   border-radius: var(--radius-pill);
   padding: 4px 2px;
-  transition: background var(--transition), color var(--transition);
+  transition: color 220ms ease;
 }
 
 .nav-item.active {
-  background: var(--accent);
   color: var(--accent-contrast);
   font-weight: 600;
 }
@@ -193,6 +215,7 @@ button {
   display: flex;
   align-items: center;
   justify-content: center;
+  transition: background 220ms ease, color 220ms ease;
 }
 
 .nav-item-primary.active .nav-icon-wrap {

@@ -1,15 +1,34 @@
 // Cliente HTTP unificado para a API PHP do Bytea Finance.
 // Nunca registra tokens, senhas ou dados financeiros em logs.
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import Constants from 'expo-constants';
 import { Platform } from 'react-native';
 import type { MonthlyStatsResponse, User, YearlyStatsResponse } from '../types';
 
 const API_URL_STORAGE_KEY = 'bytea_finance_api_url';
 
+function detectExpoHostIp(): string | null {
+  const hostUri =
+    Constants.expoConfig?.hostUri ||
+    (Constants as unknown as { manifest2?: { extra?: { expoClient?: { hostUri?: string } } } })
+      .manifest2?.extra?.expoClient?.hostUri ||
+    (Constants as unknown as { manifest?: { debuggerHost?: string } }).manifest?.debuggerHost ||
+    null;
+
+  if (!hostUri || typeof hostUri !== 'string') return null;
+  const host = hostUri.split(':')[0]?.trim();
+  if (!host || host === 'localhost' || host === '127.0.0.1') return null;
+  return host;
+}
+
 export function getDefaultApiUrl(): string {
   const fromEnv = process.env.EXPO_PUBLIC_API_URL;
   if (fromEnv && fromEnv.trim()) {
     return fromEnv.trim();
+  }
+  const lanIp = detectExpoHostIp();
+  if (lanIp) {
+    return `http://${lanIp}/bytea-finance/api/index.php`;
   }
   if (Platform.OS === 'android') {
     return 'http://10.0.2.2/bytea-finance/api/index.php';

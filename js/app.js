@@ -297,39 +297,62 @@ const NAV_ITEMS = [
   { path: '/ajustes', label: 'Ajustes', icon: 'settings' },
 ];
 
-function updateNavHighlight() {
-  if (!navHost) return;
-  const { path } = getCurrentRoute();
-  clear(navHost);
-  if (desktopNavHost) clear(desktopNavHost);
+let mobileNavLinks = [];
+let desktopNavLinks = [];
 
-  for (const item of NAV_ITEMS) {
-    const isActive = path === item.path || (item.path === '/ajustes' && path === '/metas');
+function initNavItemsIfNeeded() {
+  if (!navHost || mobileNavLinks.length > 0) return;
+
+  navHost.appendChild(el('span', { className: 'nav-sliding-pill', 'aria-hidden': 'true' }));
+
+  mobileNavLinks = NAV_ITEMS.map((item) => {
     const iconNode = item.primary
       ? el('span', { className: 'nav-icon-wrap' }, [svgIcon(item.icon)])
       : svgIcon(item.icon);
-
-    navHost.appendChild(
-      el(
-        'a',
-        {
-          href: `#${item.path}`,
-          className: `nav-item${isActive ? ' active' : ''}${item.primary ? ' nav-item-primary' : ''}`,
-        },
-        [iconNode, el('span', { text: item.label })]
-      )
+    const link = el(
+      'a',
+      {
+        href: `#${item.path}`,
+        className: `nav-item${item.primary ? ' nav-item-primary' : ''}`,
+      },
+      [iconNode, el('span', { text: item.label })]
     );
+    navHost.appendChild(link);
+    return { item, link };
+  });
 
-    if (desktopNavHost && !item.primary) {
-      desktopNavHost.appendChild(
-        el('a', {
-          href: `#${item.path}`,
-          className: `desktop-nav-item${isActive ? ' active' : ''}`,
-          text: item.label,
-        })
-      );
-    }
+  if (desktopNavHost) {
+    desktopNavLinks = NAV_ITEMS.filter((i) => !i.primary).map((item) => {
+      const link = el('a', {
+        href: `#${item.path}`,
+        className: 'desktop-nav-item',
+        text: item.label,
+      });
+      desktopNavHost.appendChild(link);
+      return { item, link };
+    });
   }
+}
+
+function updateNavHighlight() {
+  if (!navHost) return;
+  initNavItemsIfNeeded();
+
+  const { path } = getCurrentRoute();
+  let activeIndex = 0;
+
+  mobileNavLinks.forEach(({ item, link }, idx) => {
+    const isActive = path === item.path || (item.path === '/ajustes' && path === '/metas');
+    if (isActive) activeIndex = idx;
+    link.classList.toggle('active', isActive);
+  });
+
+  navHost.dataset.activeIndex = String(activeIndex);
+
+  desktopNavLinks.forEach(({ item, link }) => {
+    const isActive = path === item.path || (item.path === '/ajustes' && path === '/metas');
+    link.classList.toggle('active', isActive);
+  });
 }
 
 async function renderActiveRoute(force = false) {
