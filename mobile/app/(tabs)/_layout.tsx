@@ -5,6 +5,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useApp } from '../../src/context/AppContext';
 import { useTheme } from '../../src/context/ThemeContext';
+import { GlassSurface } from '../../src/components/GlassSurface';
 import { RADIUS } from '../../src/theme/tokens';
 
 const TAB_META: Record<string, { label: string; icon: keyof typeof Ionicons.glyphMap; isPrimary?: boolean }> = {
@@ -59,12 +60,13 @@ function SlidingPillTabBar({ state, navigateToTab, navigation }: CustomTabBarPro
         },
       ]}
     >
-      <View
+      <GlassSurface
+        glassStyle="regular"
+        interactive
         onLayout={(e) => setBarWidth(e.nativeEvent.layout.width)}
         style={[
           styles.dock,
           {
-            backgroundColor: colors.surface,
             borderColor: colors.border,
           },
         ]}
@@ -148,7 +150,7 @@ function SlidingPillTabBar({ state, navigateToTab, navigation }: CustomTabBarPro
             </Pressable>
           );
         })}
-      </View>
+      </GlassSurface>
     </View>
   );
 }

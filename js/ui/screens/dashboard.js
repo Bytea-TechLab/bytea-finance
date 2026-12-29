@@ -10,7 +10,7 @@ import { getState, setState } from '../../store.js';
 import { navigate } from '../../router.js';
 import { clear, colorDot, el, moneySplitNode, svgIcon } from '../../util/dom.js';
 import { formatCents } from '../../util/money.js';
-import { currentMonthKey, monthLabel, shiftMonth } from '../../util/date.js';
+import { currentMonthKey, formatDateBr, monthLabel, shiftMonth } from '../../util/date.js';
 import { createHtmlLegend, destroyAllCharts, mountChart } from '../charts.js';
 
 export async function renderDashboardScreen(container) {
@@ -260,8 +260,8 @@ export async function renderDashboardScreen(container) {
         el('h2', { className: 'card-title', text: 'Evolução diária acumulada' }),
         el('div', { className: 'chart-box' }, [lineCanvas]),
         createHtmlLegend([
-          { label: monthLabel(stats.month), color: '#6e46ff' },
-          { label: monthLabel(stats.prevMonth), color: '#9ca3af' },
+          { label: monthLabel(stats.month), color: '#3d7bff' },
+          { label: monthLabel(stats.prevMonth), color: '#94a3b8' },
         ]),
         el('table', { className: 'data-table' }, [
           el('thead', {}, [
@@ -327,7 +327,7 @@ export async function renderDashboardScreen(container) {
           datasets: [{
             label: 'Despesas',
             data: stats.byMethod.map((m) => m.amount_cents / 100),
-            backgroundColor: stats.byMethod.map((m, idx) => (idx === 0 ? '#0e1015' : idx === 1 ? '#6e46ff' : m.color)),
+            backgroundColor: stats.byMethod.map((m, idx) => (idx === 0 ? '#0d1117' : idx === 1 ? '#3d7bff' : m.color)),
             borderRadius: 12,
             borderSkipped: false,
           }],
@@ -350,8 +350,8 @@ export async function renderDashboardScreen(container) {
           {
             label: monthLabel(stats.month),
             data: stats.cumulativeCurrent.map((v) => (v === null ? null : v / 100)),
-            borderColor: '#6e46ff',
-            backgroundColor: 'rgba(110, 70, 255, 0.12)',
+            borderColor: '#3d7bff',
+            backgroundColor: 'rgba(61, 123, 255, 0.14)',
             tension: 0.38,
             fill: true,
             pointRadius: 2,
@@ -374,7 +374,53 @@ export async function renderDashboardScreen(container) {
       },
     });
 
-    // 4. Tabela ordenada por categoria (acessibilidade e leitura rapida)
+    // 4. Ultimas movimentacoes do mes (atalho rapido no Dashboard)
+    const catMapAll = new Map(categories.map((c) => [c.id, c]));
+    const recentMonthTxs = allTxs.filter((t) => String(t.occurred_on).startsWith(month)).slice(0, 5);
+    if (recentMonthTxs.length > 0) {
+      contentHost.appendChild(
+        el('section', { className: 'card stack' }, [
+          el('div', { className: 'row-between' }, [
+            el('h2', { className: 'card-title m-0', text: 'Últimas movimentações' }),
+            el('button', {
+              type: 'button',
+              className: 'btn btn-ghost btn-sm',
+              text: 'Ver todos →',
+              onClick: () => navigate('/lancamentos'),
+            }),
+          ]),
+          el('div', { className: 'stack' }, recentMonthTxs.map((tx) => {
+            const cat = catMapAll.get(tx.category_id);
+            const title = tx.description || (cat ? cat.name : (tx.type === 'income' ? 'Receita' : 'Despesa'));
+            return el(
+              'button',
+              {
+                type: 'button',
+                className: 'tx-item',
+                onClick: () => navigate(`/lancar?id=${encodeURIComponent(tx.id)}`),
+              },
+              [
+                el('div', { className: 'row' }, [
+                  colorDot(cat?.color || (tx.type === 'income' ? '#16a34a' : '#ef4444')),
+                  el('div', {}, [
+                    el('div', { text: title }),
+                    el('div', { className: 'tx-meta', text: `${formatDateBr(tx.occurred_on)}${cat ? ` • ${cat.name}` : ''}` }),
+                  ]),
+                ]),
+                el('span', {
+                  className: `tx-amount ${tx.type === 'income' ? 'text-ok' : 'text-danger'}`,
+                  text: hideValues
+                    ? 'R$ •••••'
+                    : `${tx.type === 'income' ? '+' : '-'}${formatCents(tx.amount_cents)}`,
+                }),
+              ]
+            );
+          })),
+        ])
+      );
+    }
+
+    // 5. Tabela ordenada por categoria (acessibilidade e leitura rapida)
     if (stats.byCategory.length > 0) {
       contentHost.appendChild(
         el('section', { className: 'card' }, [

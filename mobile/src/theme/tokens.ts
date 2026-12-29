@@ -1,4 +1,4 @@
-// Design tokens nativos sincronizados com docs/design-tokens.md (claro + escuro).
+// Design tokens oficiais Bytea Finance / Bytea TechLab (claro + escuro).
 
 export interface ColorPalette {
   bg: string;
@@ -15,6 +15,7 @@ export interface ColorPalette {
   accentContrast: string;
   obsidianBg: string;
   obsidianBorder: string;
+  glassFallback: string;
   coral: string;
   amber: string;
   ok: string;
@@ -26,22 +27,23 @@ export interface ColorPalette {
 }
 
 export const LIGHT_COLORS: ColorPalette = {
-  bg: '#f5f6fa',
+  bg: '#f5f7fb',
   surface: '#ffffff',
-  surface2: '#f3f4f8',
-  border: '#e8ebf0',
-  text: '#0e1015',
-  muted: '#6b7280',
-  mutedSoft: '#9ca3af',
-  ink: '#0e1015',
+  surface2: '#eef2f8',
+  border: '#e2e8f0',
+  text: '#0d1117',
+  muted: '#64748b',
+  mutedSoft: '#94a3b8',
+  ink: '#0d1117',
   inkContrast: '#ffffff',
-  accent: '#6e46ff',
-  accent2: '#845bff',
+  accent: '#3d7bff',
+  accent2: '#2563eb',
   accentContrast: '#ffffff',
-  obsidianBg: '#14171f',
-  obsidianBorder: '#262b38',
-  coral: '#f0442c',
-  amber: '#f7b928',
+  obsidianBg: '#111827',
+  obsidianBorder: '#243044',
+  glassFallback: 'rgba(255, 255, 255, 0.86)',
+  coral: '#ef4444',
+  amber: '#f59e0b',
   ok: '#16a34a',
   okSoft: '#dcfce7',
   danger: '#dc2626',
@@ -51,20 +53,21 @@ export const LIGHT_COLORS: ColorPalette = {
 };
 
 export const DARK_COLORS: ColorPalette = {
-  bg: '#0b0d12',
-  surface: '#141720',
-  surface2: '#1e2230',
-  border: '#272c3d',
-  text: '#f3f4f6',
-  muted: '#9ca3af',
-  mutedSoft: '#6b7280',
-  ink: '#f3f4f6',
-  inkContrast: '#0e1015',
-  accent: '#7c5cff',
-  accent2: '#9478ff',
+  bg: '#0d1117',
+  surface: '#111827',
+  surface2: '#1b2434',
+  border: '#243044',
+  text: '#f3f6fc',
+  muted: '#94a3b8',
+  mutedSoft: '#64748b',
+  ink: '#f3f6fc',
+  inkContrast: '#0d1117',
+  accent: '#3d7bff',
+  accent2: '#6094ff',
   accentContrast: '#ffffff',
-  obsidianBg: '#1b1f2c',
-  obsidianBorder: '#2e3447',
+  obsidianBg: '#161f30',
+  obsidianBorder: '#2b3952',
+  glassFallback: 'rgba(17, 24, 39, 0.84)',
   coral: '#f87171',
   amber: '#fbbf24',
   ok: '#34d399',

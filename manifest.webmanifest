@@ -1,12 +1,12 @@
 {
-  "name": "Finanças",
-  "short_name": "Finanças",
-  "description": "App de finanças pessoais offline-first.",
+  "name": "Bytea Finance",
+  "short_name": "Bytea Finance",
+  "description": "Aplicativo de finanças pessoais offline-first da Bytea TechLab.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#f5f6fa",
-  "theme_color": "#f5f6fa",
+  "background_color": "#0d1117",
+  "theme_color": "#3d7bff",
   "lang": "pt-BR",
   "icons": [
     {

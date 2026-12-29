@@ -322,6 +322,7 @@ function initNavItemsIfNeeded() {
   });
 
   if (desktopNavHost) {
+    desktopNavHost.appendChild(el('span', { className: 'desktop-sliding-pill', 'aria-hidden': 'true' }));
     desktopNavLinks = NAV_ITEMS.filter((i) => !i.primary).map((item) => {
       const link = el('a', {
         href: `#${item.path}`,
@@ -349,10 +350,15 @@ function updateNavHighlight() {
 
   navHost.dataset.activeIndex = String(activeIndex);
 
-  desktopNavLinks.forEach(({ item, link }) => {
+  let desktopIdx = 0;
+  desktopNavLinks.forEach(({ item, link }, idx) => {
     const isActive = path === item.path || (item.path === '/ajustes' && path === '/metas');
+    if (isActive) desktopIdx = idx;
     link.classList.toggle('active', isActive);
   });
+  if (desktopNavHost) {
+    desktopNavHost.dataset.activeIndex = String(desktopIdx);
+  }
 }
 
 async function renderActiveRoute(force = false) {
@@ -409,20 +415,28 @@ async function registerServiceWorker() {
   if (!('serviceWorker' in navigator)) return;
   try {
     const reg = await navigator.serviceWorker.register(`${BASE_PATH}sw.js`, { scope: BASE_PATH });
-    if (reg.waiting && navigator.serviceWorker.controller) {
-      swWaitingWorker = reg.waiting;
-      setState({ swUpdateAvailable: true });
+    const markWaiting = (worker) => {
+      if (worker && navigator.serviceWorker.controller) {
+        swWaitingWorker = worker;
+        setState({ swUpdateAvailable: true });
+      }
+    };
+
+    if (reg.waiting) {
+      markWaiting(reg.waiting);
     }
     reg.addEventListener('updatefound', () => {
       const installing = reg.installing;
       if (!installing) return;
       installing.addEventListener('statechange', () => {
-        if (installing.state === 'installed' && navigator.serviceWorker.controller) {
-          swWaitingWorker = installing;
-          setState({ swUpdateAvailable: true });
+        if (installing.state === 'installed') {
+          markWaiting(installing);
         }
       });
     });
+
+    // Forca checagem imediata de nova versao do SW ao abrir o app
+    reg.update().catch(() => {});
 
     let refreshing = false;
     navigator.serviceWorker.addEventListener('controllerchange', () => {

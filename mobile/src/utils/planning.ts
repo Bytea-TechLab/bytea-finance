@@ -1,9 +1,23 @@
 // Calculos puros de planejamento financeiro (sempre em centavos inteiros):
-// 1) As 5 contas da paz financeira
-// 2) Desafio dos quadradinhos (1 + 2 + ... + N)
+// 1) As 5 contas da paz financeira (sugestoes personalizaveis)
+// 2) Desafio dos quadradinhos (progressivo 1..N ou valor fixo + historico)
+// 3) Contas recorrentes (status de vencimento)
+
+export interface FiveRulesCustom {
+  fixedPct?: number;
+  leisurePct?: number;
+  investPct?: number;
+  emergencyMonths?: number;
+  independenceMult?: number;
+}
 
 export interface FiveRulesResult {
   salaryCents: number;
+  fixedPct: number;
+  leisurePct: number;
+  investPct: number;
+  emergencyMonths: number;
+  independenceMult: number;
   fixedCents: number;
   leisureCents: number;
   investCents: number;
@@ -11,21 +25,42 @@ export interface FiveRulesResult {
   independenceCents: number;
 }
 
-export function computeFiveRules(salaryCents: number): FiveRulesResult {
+function clampNum(v: number, min: number, max: number): number {
+  if (!Number.isFinite(v)) return min;
+  return Math.max(min, Math.min(max, Math.round(v)));
+}
+
+export function computeFiveRules(salaryCents: number, custom: FiveRulesCustom = {}): FiveRulesResult {
   const s = Math.max(0, Math.trunc(Number(salaryCents) || 0));
+  const fixedPct = clampNum(custom.fixedPct ?? 50, 0, 100);
+  const leisurePct = clampNum(custom.leisurePct ?? 30, 0, 100);
+  const investPct = clampNum(custom.investPct ?? 20, 0, 100);
+  const emergencyMonths = clampNum(custom.emergencyMonths ?? 6, 1, 36);
+  const independenceMult = clampNum(custom.independenceMult ?? 93, 12, 300);
+
   return {
     salaryCents: s,
-    fixedCents: Math.round(s / 2),
-    leisureCents: Math.round((s * 30) / 100),
-    investCents: Math.round((s * 20) / 100),
-    emergencyCents: s * 6,
-    independenceCents: s * 93,
+    fixedPct,
+    leisurePct,
+    investPct,
+    emergencyMonths,
+    independenceMult,
+    fixedCents: Math.round((s * fixedPct) / 100),
+    leisureCents: Math.round((s * leisurePct) / 100),
+    investCents: Math.round((s * investPct) / 100),
+    emergencyCents: s * emergencyMonths,
+    independenceCents: s * independenceMult,
   };
 }
 
-export function challengeTotalCents(targetN: number): number {
+export function challengeTotalCents(targetN: number, unitCents: number | null = null): number {
   const n = Math.max(1, Math.min(500, Math.trunc(Number(targetN) || 283)));
+  if (unitCents && unitCents > 0) return n * Math.trunc(unitCents);
   return ((n * (n + 1)) / 2) * 100;
+}
+
+export function squareAmountCents(squareNum: number, unitCents: number | null = null): number {
+  return unitCents && unitCents > 0 ? Math.trunc(unitCents) : Math.trunc(squareNum) * 100;
 }
 
 export function targetNForGoalCents(goalCents: number): number {
@@ -36,6 +71,7 @@ export function targetNForGoalCents(goalCents: number): number {
 
 export interface ChallengeProgress {
   targetN: number;
+  unitCents: number | null;
   totalCents: number;
   savedCents: number;
   remainingCents: number;
@@ -46,7 +82,11 @@ export interface ChallengeProgress {
   checkedSet: Set<number>;
 }
 
-export function computeChallengeProgress(targetN: number, checkedNumbers: number[] = []): ChallengeProgress {
+export function computeChallengeProgress(
+  targetN: number,
+  checkedNumbers: number[] = [],
+  unitCents: number | null = null
+): ChallengeProgress {
   const n = Math.max(1, Math.min(500, Math.trunc(Number(targetN) || 283)));
   const validSet = new Set<number>();
   for (const num of checkedNumbers) {
@@ -54,11 +94,10 @@ export function computeChallengeProgress(targetN: number, checkedNumbers: number
     if (v >= 1 && v <= n) validSet.add(v);
   }
 
-  let savedReais = 0;
-  for (const v of validSet) savedReais += v;
+  let savedCents = 0;
+  for (const v of validSet) savedCents += squareAmountCents(v, unitCents);
 
-  const totalCents = challengeTotalCents(n);
-  const savedCents = savedReais * 100;
+  const totalCents = challengeTotalCents(n, unitCents);
   const remainingCents = Math.max(0, totalCents - savedCents);
   const checkedCount = validSet.size;
   const remainingCount = n - checkedCount;
@@ -66,6 +105,7 @@ export function computeChallengeProgress(targetN: number, checkedNumbers: number
 
   return {
     targetN: n,
+    unitCents: unitCents && unitCents > 0 ? Math.trunc(unitCents) : null,
     totalCents,
     savedCents,
     remainingCents,

@@ -14,7 +14,7 @@ function detectBasePath() {
 }
 
 export const BASE_PATH = detectBasePath();
-export const APP_NAME = 'Finanças';
-export const APP_VERSION = '1.0.6';
+export const APP_NAME = 'Bytea Finance';
+export const APP_VERSION = '2.0.0';
 export const API_URL = `${BASE_PATH}api/index.php`;
 export const MAX_AMOUNT_CENTS = 99999999999;

@@ -14,7 +14,7 @@ import { router } from 'expo-router';
 import { useApp } from '../../src/context/AppContext';
 import { useTheme } from '../../src/context/ThemeContext';
 import type { MonthlyStatsResponse } from '../../src/types';
-import { currentMonthKey, formatTimeHm, monthLabel, shiftMonth } from '../../src/utils/date';
+import { currentMonthKey, formatDateBr, formatTimeHm, monthLabel, shiftMonth } from '../../src/utils/date';
 import { formatCents } from '../../src/utils/money';
 import { MoneySplit } from '../../src/components/MoneySplit';
 import { CumulativeLineChart, DonutChart, HorizontalBarList } from '../../src/components/Charts';
@@ -295,6 +295,48 @@ export default function DashboardScreen() {
                     <HorizontalBarList items={stats.by_method} />
                   </View>
                 ) : null}
+
+                {/* Ultimas movimentacoes */}
+                {(() => {
+                  const recent = snapshot.transactions
+                    .filter((t) => t.deleted_at === null && t.occurred_on.startsWith(month))
+                    .sort((a, b) => (a.occurred_on < b.occurred_on ? 1 : a.occurred_on > b.occurred_on ? -1 : b.created_at - a.created_at))
+                    .slice(0, 5);
+                  if (recent.length === 0) return null;
+                  const cMap = new Map(snapshot.categories.map((c) => [c.id, c]));
+                  return (
+                    <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+                      <View style={styles.rowBetween}>
+                        <Text style={[styles.cardTitle, { color: colors.text }]}>Últimas movimentações</Text>
+                        <Pressable onPress={() => router.push('/(tabs)/transactions')}>
+                          <Text style={{ color: colors.accent, fontWeight: '600', fontSize: 13 }}>Ver todos</Text>
+                        </Pressable>
+                      </View>
+                      {recent.map((tx) => {
+                        const cat = tx.category_id ? cMap.get(tx.category_id) : null;
+                        return (
+                          <Pressable
+                            key={tx.id}
+                            onPress={() => router.push(`/edit-transaction?id=${encodeURIComponent(tx.id)}`)}
+                            style={styles.rowBetween}
+                          >
+                            <View style={{ flex: 1 }}>
+                              <Text style={{ color: colors.text, fontWeight: '600', fontSize: 14 }} numberOfLines={1}>
+                                {tx.description || cat?.name || (tx.type === 'income' ? 'Receita' : 'Despesa')}
+                              </Text>
+                              <Text style={{ color: colors.muted, fontSize: 12 }}>
+                                {formatDateBr(tx.occurred_on)}{cat ? ` • ${cat.name}` : ''}
+                              </Text>
+                            </View>
+                            <Text style={{ color: tx.type === 'income' ? colors.ok : colors.danger, fontWeight: '700', fontSize: 14 }}>
+                              {hideValues ? 'R$ •••••' : `${tx.type === 'income' ? '+' : '-'}${formatCents(tx.amount_cents)}`}
+                            </Text>
+                          </Pressable>
+                        );
+                      })}
+                    </View>
+                  );
+                })()}
 
                 {/* Evolucao diaria */}
                 <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
