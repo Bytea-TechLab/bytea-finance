@@ -2,6 +2,7 @@
 import React, { useEffect, useState } from 'react';
 import {
   ActivityIndicator,
+  Image,
   KeyboardAvoidingView,
   Platform,
   Pressable,
@@ -76,10 +77,15 @@ export default function LoginScreen() {
       >
         <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
           <View style={styles.brand}>
-            <View style={[styles.badge, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-              <Text style={[styles.badgeText, { color: colors.text }]}>F</Text>
-            </View>
-            <Text style={[styles.title, { color: colors.text }]}>Bytea Finance</Text>
+            <Image
+              source={require('../assets/icon.png')}
+              style={styles.logoImg}
+              accessibilityLabel="Logo Bytea Finance"
+            />
+            <Text style={[styles.title, { color: colors.text }]}>
+              <Text style={styles.titleBold}>BYTEA </Text>
+              <Text style={{ color: colors.accent, fontWeight: '600' }}>FINANCE</Text>
+            </Text>
             <Text style={[styles.subtitle, { color: colors.muted }]}>
               Mesma conta do site, sincronizada em tempo real
             </Text>
@@ -207,7 +213,14 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   badgeText: { fontSize: 22, fontWeight: '800' },
-  title: { fontSize: 26, fontWeight: '700', letterSpacing: -0.6 },
+  logoImg: {
+    width: 72,
+    height: 72,
+    borderRadius: 18,
+    marginBottom: 6,
+  },
+  titleBold: { fontWeight: '800' },
+  title: { fontSize: 24, fontWeight: '700', letterSpacing: 0.8 },
   subtitle: { fontSize: 14, textAlign: 'center' },
   card: {
     borderRadius: RADIUS.lg,

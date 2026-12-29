@@ -89,18 +89,42 @@ button {
   letter-spacing: -0.02em;
 }
 
-.brand-badge {
-  width: 34px;
-  height: 34px;
+.brand-badge,
+.brand-logo-img {
+  width: 36px;
+  height: 36px;
   border-radius: 10px;
-  background: var(--surface-2);
+  background: #0d1117;
   border: 1px solid var(--border);
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  color: var(--text);
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.brand-wordmark {
+  letter-spacing: 0.04em;
+  font-weight: 500;
+}
+
+.brand-wordmark strong {
   font-weight: 800;
-  font-size: 0.95rem;
+}
+
+.brand-accent {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.auth-logo-img {
+  width: 68px;
+  height: 68px;
+  border-radius: 18px;
+  margin: 0 auto 10px;
+  display: block;
+  object-fit: cover;
+  box-shadow: 0 8px 24px rgba(13, 17, 23, 0.22);
 }
 
 /* Navegacao desktop (Liquid Glass + Sliding Pill real em 4 abas) */

@@ -166,7 +166,18 @@ export function renderLoginScreen(container, { onAuthenticated }) {
 
   const wrap = el('div', { className: 'auth-wrap stack' }, [
     el('div', { className: 'auth-brand' }, [
-      el('h1', { text: APP_NAME }),
+      el('img', {
+        src: './assets/icons/icon-192.png',
+        alt: APP_NAME,
+        className: 'auth-logo-img',
+        width: '68',
+        height: '68',
+      }),
+      el('h1', { className: 'brand-wordmark' }, [
+        el('strong', { text: 'BYTEA' }),
+        ' ',
+        el('span', { className: 'brand-accent', text: 'FINANCE' }),
+      ]),
       el('p', { className: 'muted', text: 'Controle financeiro pessoal offline-first' }),
     ]),
     el('div', { className: 'card stack' }, [form]),

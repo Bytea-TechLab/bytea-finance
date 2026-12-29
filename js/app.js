@@ -143,8 +143,18 @@ function ensureShell(showNav) {
     const header = el('header', { className: 'app-header' }, [
       el('div', { className: 'app-header-inner' }, [
         el('a', { href: '#/dashboard', className: 'brand-mark' }, [
-          el('span', { className: 'brand-badge', text: 'F' }),
-          el('span', { text: APP_NAME }),
+          el('img', {
+            src: './assets/icons/icon-192.png',
+            alt: APP_NAME,
+            className: 'brand-logo-img',
+            width: '36',
+            height: '36',
+          }),
+          el('span', { className: 'brand-wordmark' }, [
+            el('strong', { text: 'BYTEA' }),
+            ' ',
+            el('span', { className: 'brand-accent', text: 'FINANCE' }),
+          ]),
         ]),
         desktopNavHost,
         el('div', { className: 'header-actions' }, [syncPillNode]),
