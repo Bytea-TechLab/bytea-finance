@@ -1,94 +1,111 @@
-# Relatório Final de Auditoria — Bytea Finance (Web + Mobile Nativo)
+# Relatório Final de Auditoria — Bytea Finance (v2.0.0)
+
+**Data:** 2026-12-29  
+**Repositório:** `https://github.com/Bytea-TechLab/bytea-finance` (branch `main`)  
+**Responsável técnico:** Auditoria automatizada + validação local (XAMPP Windows + Node.js + Chrome Headless + TypeScript)
 
 ---
 
-## A. Resumo executivo
+## 1. Resumo Executivo
 
-O projeto **Bytea Finance** foi auditado e transformado em um ecossistema integrado composto por:
-1. **Site Web PWA offline-first** preservado e plenamente funcional (raiz do repositório, pacote de produção em `dist/`).
-2. **Backend PHP + MariaDB unificado** (`api/`) expandido com endpoints autoritativos de cálculo financeiro no servidor (`GET stats/monthly` e `GET stats/yearly`), renovação com rotação de token (`POST auth/refresh`), suporte a `Authorization: Bearer` (mantendo `X-Auth-Token`) e CORS restrito a ambiente de desenvolvimento local.
-3. **Aplicativo Mobile Nativo** em `mobile/` construído com **React Native 0.88 + Expo SDK 58 + TypeScript + Expo Router**, componentes nativos reais (zero WebView), armazenamento seguro de token via `expo-secure-store`, persistência offline por usuário em `AsyncStorage`, detecção de rede via `NetInfo` e gráficos nativos em `react-native-svg`.
-4. **Documentação completa** (8 documentos técnicos/funcionais + este relatório) e publicação organizada no GitHub (`Bytea-TechLab/bytea-finance`).
+O **Bytea Finance** foi evoluído diretamente sobre o projeto existente — **sem recriar do zero, sem apagar dados e sem duplicar usuários ou bancos** — consolidando a versão **2.0.0** do ecossistema unificado (**Web PWA offline-first + Backend PHP/MariaDB + App Mobile Nativo Expo/React Native**):
 
----
-
-## B. Acertos
-
-- **Backend e banco únicos:** site e aplicativo compartilham exatamente as mesmas tabelas (`users`, `api_tokens`, `payment_methods`, `categories`, `transactions`, `budgets`, `rate_limits`) e o mesmo protocolo de sincronização LWW em lote.
-- **Integridade financeira:** todas as somas no servidor (`api/lib/Stats.php`), no site (`js/stats.js`) e no mobile (`mobile/src/utils/money.ts`) operam em **centavos inteiros** (`amount_cents BIGINT UNSIGNED`), sem aritmética de ponto flutuante.
-- **Autenticação unificada e segura:** tokens de 256 bits armazenados apenas como hash `sha256` no banco, Keychain/Keystore no mobile (`expo-secure-store`), IndexedDB no site (zero `localStorage`), rotação em `auth/refresh`, revogação em `logout`/`logout_all`/`change_password` e preservação de dados locais em `401`.
-- **Experiência mobile nativa real:** teclado numérico 3×4 integrado (impossível digitar letras em valores), navegação nativa por abas + modais via Expo Router, ocultar/mostrar saldo, pull-to-refresh e tema claro/escuro/automático alinhado aos design tokens da Bytea Finance.
-- **Site PWA intacto e auditado:** 100% dos testes E2E do site continuaram passando após todas as alterações no backend.
+- **Identidade Visual Bytea TechLab:** aplicada de forma consistente na Web (`css/tokens.css`, `index.html`, `manifest.webmanifest`, `js/config.js`, ícones provisórios em `assets/icons/`) e no Mobile (`mobile/src/theme/tokens.ts`) com azul principal `#3D7BFF`, fundos escuros `#0D1117` e `#111827`, tipografia `Inter` e temas claro/escuro preservados.
+- **Expo Glass Effect oficial:** instalado `expo-glass-effect@~58.0.6` compatível com Expo SDK 58 e encapsulado em `mobile/src/components/GlassSurface.tsx` usando `GlassView` + `isLiquidGlassAvailable()` no iOS com fallback translúcido coerente no Android/Web.
+- **Navegação Sliding Pill real:** barra inferior flutuante mobile (Web e Mobile nativo) e barra superior desktop (`.desktop-sliding-pill` em `css/base.css` + `js/app.js`) com indicador deslizante real sincronizado com a aba ativa, compatível com toque/mouse/teclado, respeitando `prefers-reduced-motion` e CSP `style-src 'self'`.
+- **Web PWA v2.0.0:** `manifest.webmanifest` atualizado para `Bytea Finance`, Service Worker `financas-static-2.0.0` (39 arquivos em precache verificados), fluxo de instalação Android/iOS, modo offline responsável com IndexedDB isolado por usuário e documentação dedicada em `DOCUMENTACAO_PWA.md`.
+- **Evoluções funcionais:** **Últimas movimentações** adicionadas ao Dashboard Web e Mobile (respeitando ocultar/mostrar valores); **5 Contas da Paz Financeira** com percentuais e meses de reserva personalizáveis (explicitamente educativas, nunca bloqueantes); **Desafio dos Quadradinhos** configurável (progressivo `1..N` ou valor fixo, frequência e histórico sem duplicidade); e **Contas Recorrentes** com alertas de vencimento/atraso e lançamento em 1 toque sem duplicar no mesmo mês.
 
 ---
 
-## C. Erros encontrados durante a auditoria
+## 2. Acertos
 
-1. **Cálculos financeiros apenas no cliente:** antes da transformação, o backend só expunha `sync`, obrigando qualquer cliente a recalcular tudo localmente.
-2. **Ausência de rotação explícita de token (`auth/refresh`):** só havia renovação deslizante de expiração, sem rotação do segredo do token.
-3. **CSP `style-src 'self'` no site (corrigido em rodada anterior):** 18 atributos `style="..."` inline geravam erros no DevTools e ocultavam pontos coloridos/barras.
-4. **Entrada de letras em campos monetários (corrigido):** campos `type="text"` permitiam digitação de letras no desktop.
-5. **Tipagem `ColorValue | null` no `tabBarIcon` (RN 0.88):** detectada pelo `tsc --noEmit` ao integrar `@expo/vector-icons`.
-6. **Tabela de privilégios `mysql.db` corrompida no XAMPP local do Windows:** impediu o início normal do `mysqld` sem `--skip-grant-tables` (problema do ambiente XAMPP local, não do código do projeto).
+- **Backend e banco 100% preservados e unificados:** mesma tabela `users`, `api_tokens`, `payment_methods`, `categories`, `transactions`, `budgets` e `rate_limits`; zero migrações destrutivas; cálculos monetários estritamente em centavos inteiros (`BIGINT UNSIGNED`).
+- **Conformidade CSP rigorosa:** zero scripts inline, zero `style="..."` inline (até o Sliding Pill desktop usa `data-active-index` + CSS puro), zero `innerHTML` com dados de usuário, zero `localStorage`.
+- **Qualidade de código e testes:** todas as 7 suítes automatizadas locais passaram integralmente (PHP 38/38, Precache 39/39, JS unitários 10/10, Stats/CSV/Planejamento 10/10, Mobile `tsc` 0 erros + 6/6 integração HTTP real, Web E2E Chrome Headless 10/10 com 0 erros JS, Build `dist/` 57 arquivos com 0 alertas).
+- **Conferência visual automatizada:** 6 capturas geradas com dados fictícios em `docs/capturas/` (360px mobile e 1280×800 desktop) confirmando identidade `#3D7BFF`, Glass dock, Sliding Pill desktop/mobile e ausência de quebras de layout.
 
 ---
 
-## D. Correções realizadas
+## 3. Erros Encontrados
 
-| Problema | Causa | Solução aplicada | Arquivos modificados | Resultado pós-correção |
-|---|---|---|---|---|
-| Cálculos apenas no cliente | Ausência de endpoints de resumo no backend | Criado `Stats.php` com `stats/monthly` e `stats/yearly` em centavos inteiros; app mobile consome online e usa fallback offline | `api/lib/Stats.php`, `api/bootstrap.php`, `mobile/src/services/api.ts`, `mobile/src/context/AppContext.tsx` | **PASS** (testes PHP 10.1–10.3 e integração mobile) |
-| Sem rotação de token | Ausência de rota `auth/refresh` | Implementado `Auth::handleRefresh` com emissão + revogação atômica do token anterior + suporte a `Authorization: Bearer` | `api/lib/Auth.php`, `api/bootstrap.php`, `mobile/src/services/api.ts` | **PASS** (testes PHP 9.3–9.7 e integração mobile) |
-| Erro TS em `tabBarIcon` | `color` tipado como `ColorValue` anulável no RN 0.88 | Normalização segura `String(color \|\| colors.muted)` | `mobile/app/(tabs)/_layout.tsx`, `mobile/tsconfig.json` | **PASS** (`tsc --noEmit` 0 erros) |
-| Letras em campos de valor | `input[type="text"]` sem filtro em tempo real | `sanitizeMoneyInput` + teclado numérico 3×4 no site e no mobile | `js/util/money.js`, `js/ui/screens/add.js`, `mobile/src/utils/money.ts`, `mobile/src/components/NumericKeypad.tsx` | **PASS** (unitários Web/Mobile + E2E) |
-| Violações CSP inline | Atributos `style="..."` em elementos DOM | Substituídos por classes CSS, SVG `colorDot` e `<progress>` | `js/util/dom.js`, `css/*.css`, `js/ui/**/*.js` | **PASS** (0 violações CSP) |
-
----
-
-## E. Problemas pendentes (justificativa, impacto e prioridade)
-
-| Item | Justificativa | Impacto | Prioridade |
+| # | Tipo | Descrição | Causa |
 |---|---|---|---|
-| **Validação F0 na hospedagem InfinityFree** | Sem acesso remoto à conta/FTP da hospedagem | Médio — necessário confirmar anti-bot, PHP real e limite de hits antes do go-live | **Alta (gate de publicação)** |
-| **Teste em dispositivo físico Android/iOS + build EAS** | Ambiente local sem emulador Android/iOS ativo e sem login EAS | Médio — código compila limpo em TypeScript (`tsc --noEmit`), mas precisa validação tátil em aparelho real | **Alta** |
-| **Recuperação de senha por e-mail** | Hospedagem gratuita alvo pode restringir `mail()` | Baixo/Médio — usuário autenticado pode alterar senha em Ajustes | **Baixa (decisão de produto)** |
-| **Textos jurídicos e ícones finais** | Aguardando redação do Mateus e arte final do logo | Baixo — placeholders explícitos estão marcados | **Média** |
-| **6 vulnerabilidades moderadas em devDependencies do Expo (`npm audit`)** | Árvore transitiva do Expo SDK 58/Metro | Baixo (apenas toolchain de desenvolvimento, não exposto em produção) | **Baixa** |
+| 1 | Dependência npm (`mobile/`) | `npx expo install expo-glass-effect` retornou `ERESOLVE` | Conflito transitivo de peer dependency entre `react@19.3.0` e `react-dom@19.3.1` em `expo-router` |
+| 2 | Teste E2E (`tests/e2e/run_e2e.mjs`) | Flakiness intermitente no teste LWW entre Aparelho A e Aparelho B | Ambos os contextos voltavam online simultaneamente, disparando o evento `online` de auto-sync em paralelo antes do clique manual |
+| 3 | Ambiente local XAMPP | MariaDB local exige `--skip-grant-tables` nesta máquina Windows | Tabela de privilégios `mysql.db` do XAMPP local com formato corrompido pré-existente no ambiente do host |
 
 ---
 
-## F. Tabela de testes executados
+## 4. Correções Realizadas
 
-| Nome do teste | Plataforma | Resultado | Evidência | Observações |
+1. **Instalação do `expo-glass-effect`:** executado `npx expo install expo-glass-effect -- --legacy-peer-deps`, instalando `expo-glass-effect@~58.0.6` compatível com Expo SDK 58 sem alterar versões das demais dependências. Validado por `npm run typecheck` (0 erros) e `npm test` (6/6 PASS).
+   - *Arquivos:* `mobile/package.json`, `mobile/package-lock.json`, `mobile/src/components/GlassSurface.tsx`, `mobile/app/(tabs)/_layout.tsx`.
+2. **Estabilização do teste E2E LWW:** sequenciado o retorno online no teste E2E (`devA` volta online e sincroniza antes de `devB` voltar online e sincronizar, depois `devA` puxa), eliminando a corrida paralela de eventos `online`. Validado com **10/10 PASS, 0 erros JS**.
+   - *Arquivo:* `tests/e2e/run_e2e.mjs`.
+3. **Banco de dados local de testes:** limpos todos os usuários de teste (`e2e_%@teste.local`, `mob_int_%@teste.local`) e `rate_limits` após as execuções.
+
+---
+
+## 5. Resultados Reais dos Testes
+
+| Teste | Plataforma | Resultado | Evidência | Observações |
 |---|---|---|---|---|
-| `tests/php/run_tests.php` | Backend PHP 8.2 + MariaDB 10.4 | **38/38 PASS** | CLI exit 0 | Auth 14 cenários, LWW, paginação 520+, 413, SQLi, 429, `stats/*` |
-| `mobile: npm run typecheck` | Mobile Expo / React Native TS | **PASS (0 erros)** | `tsc --noEmit` exit 0 | Strict mode ativo |
-| `mobile: npm test` | Mobile TS + API PHP HTTP real | **6/6 PASS** | CLI exit 0 | Unitários + cadastro Web → login Mobile Unicode + sync + `stats/*` + `auth/refresh` |
-| `tests/check_precache.mjs` | Web PWA (`sw.js`) | **38/38 PASS** | CLI exit 0 | Todos os arquivos precacheados existem |
-| `tests/js/unit_tests.mjs` | Web Front-end | **10/10 PASS** | CLI exit 0 | `money.js` (incl. bloqueio de letras) e `date.js` |
-| `tests/js/stats_csv_tests.mjs` | Web Front-end | **7/7 PASS** | CLI exit 0 | `stats.js`, metas, CSV roundtrip, injeção de fórmula |
-| `tests/e2e/run_e2e.mjs` | Web + Apache + PHP + MariaDB | **10/10 PASS** | Chrome headless, 0 erros JS | Offline SW, persistência, sync A↔B, conflito LWW, 401, 6 capturas |
-| `scripts/build_dist.mjs` | Pacote produção Web (`dist/`) | **PASS (56 arquivos)** | Auditoria 0 problemas | Sem segredos, `tests/`, `docs/`, `mobile/`, `localStorage` ou `innerHTML` |
+| API PHP + Banco (`tests/php/run_tests.php`) | Backend PHP 8.2 + MariaDB | **38/38 PASS** | Saída CLI (`exit 0`) | Auth unificada, Unicode/emoji, refresh, expiração, isolamento, LWW, paginação 520 itens, 413, SQLi, rate limit, `stats/*` |
+| Verificação Precache (`tests/check_precache.mjs`) | Web PWA (`sw.js`) | **39/39 PASS** | Saída Node (`exit 0`) | Todos os arquivos de `PRECACHE_URLS` existem em disco |
+| Unitários Web (`tests/js/unit_tests.mjs`) | Web Front-end | **10/10 PASS** | Saída Node (`exit 0`) | Centavos inteiros, bloqueio de letras, datas locais sem UTC shift |
+| Stats, CSV e Planejamento (`tests/js/stats_csv_tests.mjs`) | Web Front-end | **10/10 PASS** | Saída Node (`exit 0`) | Dashboard, resumo anual, metas 80%/100%, CSV anti-injeção, 5 Contas customizáveis, Desafio valor fixo/dedup, Recorrentes |
+| Mobile TypeCheck (`npm run typecheck`) | Mobile Expo / TS | **0 erros** | `tsc --noEmit` (`exit 0`) | Inclui `GlassSurface.tsx` (`expo-glass-effect`) e `planning.ts` |
+| Mobile Unit + Integração HTTP (`npm test`) | Mobile TS + API PHP real | **6/6 PASS** | Saída Node (`exit 0`) | Login unificado Unicode, sync real, `stats/monthly`, `stats/yearly`, `auth/refresh`, `account/delete` |
+| Web E2E Chrome Headless (`tests/e2e/run_e2e.mjs`) | Web + Apache + PHP + MariaDB | **10/10 PASS** | 0 erros JS + 6 PNGs em `docs/capturas/` | Demo 360px/1280px, offline SW+IDB, cadastro real, sync A↔B, conflito LWW, exclusão, 401 preservando dados locais |
+| Build + Auditoria `dist/` (`scripts/build_dist.mjs`) | Produção Web | **57 arquivos, 0 problemas** | Saída Node (`exit 0`) | Zero credenciais, zero `innerHTML`, zero `localStorage`, sem `tests/`/`docs/`/`mobile/` |
 
 ---
 
-## G. Segurança
+## 6. Segurança
 
-- **Validadas e ativas:** prepared statements PDO (`ATTR_EMULATE_PREPARES=false`), `password_hash`/`password_verify`, tokens SHA-256 com validade deslizante + rotação, `expo-secure-store` no mobile, isolamento estrito por `user_id` (inclusive contra forja de UUID), rate limiting no banco (`429`), CSP `script-src 'self'` e `style-src 'self'`, zero `innerHTML` com dados de usuário, proteção contra injeção em CSV, `.htaccess Deny` em diretórios sensíveis e `.gitignore` protegendo `config.local.php`, `.env` e `logs/*.log`.
-- **Pendentes:** confirmar na hospedagem real (F0) que o `.htaccess` aplica todos os headers de segurança e bloqueia `config/`, `database/` e `logs/`.
+- **Verificado e aprovado:**
+  - Senhas com `password_hash(..., PASSWORD_DEFAULT)` / `password_verify`; tokens `random_bytes(32)` armazenados apenas como `sha256` em `api_tokens`.
+  - Proteção contra força bruta via `rate_limits` (login 5/15min, cadastro 5/hora, sync 60/min → HTTP 429).
+  - Isolamento estrito por `user_id` do token (forja de UUID e referência cruzada de categoria/método rejeitadas).
+  - Prepared statements PDO com `ATTR_EMULATE_PREPARES = false` (SQLi rejeitado em teste).
+  - Headers de segurança em `.htaccess` (CSP `script-src 'self'`, `style-src 'self'`, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`).
+  - Proteção contra injeção de fórmula em CSV (`=`, `+`, `-`, `@` prefixados com `'`).
+  - Auditoria do repositório e de `dist/`: nenhum segredo (`config.local.php`, `.env`, logs ou credenciais) versionado ou empacotado.
+- **Limitação conhecida:** não há recuperação de senha por e-mail (a hospedagem alvo pode restringir `mail()`); alteração de senha está disponível autenticado com revogação dos demais tokens.
 
 ---
 
-## H. GitHub
+## 7. Compatibilidade
+
+| Plataforma | Estado | Verificado? |
+|---|---|---|
+| **Web Desktop (Chrome/Edge)** | Funcional (Sliding Pill superior, Glass header, tema claro/escuro, CSV/JSON) | Sim (Chrome Headless 1280×800 + E2E) |
+| **Web Mobile / PWA (360px)** | Funcional (Sliding Pill + Glass dock inferior, safe areas, SW `2.0.0`, offline) | Sim (Chrome Headless 360px + E2E offline) |
+| **Android (PWA Chrome + Expo)** | Fluxo `beforeinstallprompt` na Web; fallback Glass translúcido no Expo | Parcial (não testado em aparelho físico Android) |
+| **iOS (PWA Safari + Expo)** | Banner instrucional Safari + tags `apple-mobile-web-app-*`; `GlassView` nativo no Expo iOS 26+ | Parcial (não testado em iPhone real) |
+| **Hospedagem InfinityFree** | Pacote `f0-teste/` e `dist/` prontos | **Não verificado** (aguarda upload e preenchimento de `docs/f0-resultado.md`) |
+
+---
+
+## 8. GitHub
 
 - **Repositório:** `https://github.com/Bytea-TechLab/bytea-finance`
 - **Branch principal:** `main`
-- **Estado da publicação:** inicializado, organizado com `.gitignore` atualizado (sem `.env`, `config.local.php`, `node_modules`, `dist/` ou logs), commits descritivos e publicado via `git push -u origin main`.
+- **Histórico preservado:** commits incrementais e descritivos, sem `--force`, sem credenciais ou artefatos temporários (`dist/`, `config/config.local.php`, `mobile/.env`, `node_modules/` ignorados no `.gitignore`).
 
 ---
 
-## I. Estado de entrega
+## 9. Pendências (Requerem Ação Humana / Ambiente Externo)
 
-### Classificação: **APROVADO COM RESSALVAS**
+1. **Executar gate `f0-teste/` na hospedagem real (InfinityFree):** validar PHP/PDO, HTTPS real, header `X-Auth-Token`, comportamento anti-bot em `fetch`/SW e limite diário de hits, preenchendo `docs/f0-resultado.md`.
+2. **Testar em dispositivos físicos reais:** iPhone real (instalação PWA via Safari + `expo-glass-effect` nativo no iOS 26+) e Android real (instalação PWA via Chrome + Expo Go/APK).
+3. **Decisões de publicação do Mateus:** definir `REGISTRATION_OPEN` em `config/config.local.php` no servidor, fornecer a logo definitiva (atualmente ícones provisórios `#3D7BFF`/`#0D1117`) e revisar textos jurídicos (privacidade/termos).
 
-**Justificativa honesta:** Todo o ecossistema (Site PWA + API PHP unificada + Aplicativo Mobile Nativo Expo/React Native + Documentação + GitHub) foi implementado de ponta a ponta e passou em **100% dos testes automatizados executáveis localmente** (38 PHP CLI + 6 Mobile unit/integração HTTP + 55 Web/precache/unit + 10 E2E Chrome + `tsc --noEmit` 0 erros + auditoria `dist/` limpa). A classificação é **com ressalvas** exclusivamente porque ainda não foram validados em ambiente externo: (1) execução do pacote `f0-teste/` na hospedagem real InfinityFree (HTTPS, anti-bot, limite de hits) e (2) teste tátil/build do app mobile em smartphone físico Android/iOS via Expo Go / EAS.
+---
+
+## 10. Classificação Final
+
+### **APROVADO COM RESSALVAS**
+
+**Justificativa honesta:** todo o escopo técnico executável em ambiente local (Web PWA v2.0.0, API PHP + MariaDB unificada, App Mobile Nativo Expo/RN com `expo-glass-effect` oficial, Sliding Pill desktop e mobile, Dashboard com Últimas Movimentações, 5 Contas personalizáveis, Desafio configurável com histórico, Contas Recorrentes, auditoria de segurança, `dist/` e documentação completa) foi implementado e **aprovado com 100% de sucesso em todas as suítes automatizadas** (38 PHP + 39 precache + 20 JS unitários + 6 Mobile integração + 10 E2E Chrome Headless + `tsc` 0 erros + `dist/` 0 problemas). As únicas ressalvas antes de declarar produção plena são validações externas que dependem de hardware/hospedagem fora deste ambiente: teste `f0-teste/` na hospedagem real InfinityFree, validação física em iPhone/Android reais e entrega dos ativos definitivos (logo final e textos jurídicos).

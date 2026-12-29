@@ -11,11 +11,11 @@ O projeto possui 6 suítes automatizadas independentes (sem necessidade de Compo
 | **API PHP + Banco (CLI)** | `C:\xampp\php\php.exe tests\php\run_tests.php` | Backend PHP 8.2 + MariaDB 10.4 | **38/38 PASS** |
 | **Mobile TypeScript** | `cd mobile && npm run typecheck` | Mobile Expo / React Native TS | **0 erros** |
 | **Mobile Unit + Integração HTTP** | `cd mobile && npm test` | Mobile TS + API PHP HTTP real | **6/6 PASS** |
-| **PWA Precache** | `node tests\check_precache.mjs` | Web PWA (`sw.js`) | **38/38 PASS** |
+| **PWA Precache** | `node tests\check_precache.mjs` | Web PWA (`sw.js` v2.0.0) | **39/39 PASS** |
 | **Web Unitários (`money`, `date`)** | `node tests\js\unit_tests.mjs` | Web Front-end | **10/10 PASS** |
-| **Web Unitários (`stats`, `csv`, metas)** | `node tests\js\stats_csv_tests.mjs` | Web Front-end | **7/7 PASS** |
+| **Web Unitários (`stats`, `csv`, metas, 5 contas, desafio, recorrentes)** | `node tests\js\stats_csv_tests.mjs` | Web Front-end | **10/10 PASS** |
 | **Web E2E Real (Chrome headless)** | `node tests\e2e\run_e2e.mjs` | Web + Apache + PHP + MariaDB | **10/10 PASS (0 erros JS)** |
-| **Build + Auditoria `dist/`** | `node scripts\build_dist.mjs` | Pacote produção Web | **56 arquivos, 0 problemas** |
+| **Build + Auditoria `dist/`** | `node scripts\build_dist.mjs` | Pacote produção Web | **57 arquivos, 0 problemas** |
 
 ---
 

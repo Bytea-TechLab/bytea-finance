@@ -21,14 +21,15 @@ flowchart LR
 
 ## Documentação completa
 
-- [DOCUMENTACAO_TECNICA.md](DOCUMENTACAO_TECNICA.md) — Arquitetura geral, diretórios e decisões técnicas
-- [DOCUMENTACAO_MOBILE.md](DOCUMENTACAO_MOBILE.md) — Configuração Expo, navegação, execução e builds EAS
+- [DOCUMENTACAO_TECNICA.md](DOCUMENTACAO_TECNICA.md) — Arquitetura geral, diretórios, identidade Bytea e decisões técnicas
+- [DOCUMENTACAO_PWA.md](DOCUMENTACAO_PWA.md) — Manifest, ícones, Service Worker (`2.0.0`), instalação Android/iOS e offline
+- [DOCUMENTACAO_MOBILE.md](DOCUMENTACAO_MOBILE.md) — Configuração Expo, `expo-glass-effect`, Sliding Pill, navegação e builds EAS
 - [DOCUMENTACAO_API.md](DOCUMENTACAO_API.md) — Contrato completo dos endpoints (`auth/*`, `sync`, `stats/*`, `account/delete`)
 - [DOCUMENTACAO_AUTENTICACAO.md](DOCUMENTACAO_AUTENTICACAO.md) — Login unificado Web + Mobile, tokens, rotação e segurança
 - [DOCUMENTACAO_BANCO_DE_DADOS.md](DOCUMENTACAO_BANCO_DE_DADOS.md) — Schema, relacionamentos, integridade e migrações
-- [DOCUMENTACAO_TESTES.md](DOCUMENTACAO_TESTES.md) — Suítes automatizadas, cobertura e resultados
-- [MANUAL_DO_USUARIO.md](MANUAL_DO_USUARIO.md) — Guia de uso do site e do aplicativo
-- [RELATORIO_FINAL.md](RELATORIO_FINAL.md) — Auditoria final completa do projeto
+- [DOCUMENTACAO_TESTES.md](DOCUMENTACAO_TESTES.md) — Suítes automatizadas, cobertura e resultados reais
+- [MANUAL_DO_USUARIO.md](MANUAL_DO_USUARIO.md) — Guia de uso do site PWA e do aplicativo nativo
+- [RELATORIO_FINAL.md](RELATORIO_FINAL.md) — Auditoria final completa do projeto (v2.0.0)
 
 ---
 

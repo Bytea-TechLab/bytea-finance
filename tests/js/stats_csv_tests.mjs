@@ -6,6 +6,7 @@ import {
   challengeTotalCents,
   computeChallengeProgress,
   computeFiveRules,
+  evaluateRecurringStatus,
   pickSuggestedNumber,
   targetNForGoalCents,
 } from '../../js/planning.js';
@@ -190,6 +191,23 @@ test('Planejamento: desafio 1..283 soma R$ 40.186 e calcula N para meta', () => 
   assert.equal(prog.remainingCount, 279);
   assert.equal(pickSuggestedNumber(283, prog.checkedSet, 'small'), 3);
   assert.equal(pickSuggestedNumber(283, prog.checkedSet, 'large'), 282);
+});
+
+test('Planejamento: 5 contas personalizaveis + desafio valor fixo + recorrentes', () => {
+  const custom = computeFiveRules(600000, { fixedPct: 45, leisurePct: 25, investPct: 30, emergencyMonths: 12 });
+  assert.equal(custom.fixedCents, 270000);
+  assert.equal(custom.investCents, 180000);
+  assert.equal(custom.emergencyCents, 7200000);
+
+  // Desafio com valor fixo de R$ 100 por quadradinho (20 quadradinhos = R$ 2.000)
+  const fixedProg = computeChallengeProgress(20, [1, 1, 5], 10000);
+  assert.equal(fixedProg.totalCents, 200000);
+  assert.equal(fixedProg.checkedCount, 2); // sem duplicar o quadradinho 1
+  assert.equal(fixedProg.savedCents, 20000);
+
+  assert.equal(evaluateRecurringStatus({ dueDay: 10, launchedMonths: ['2026-12'] }, '2026-12', 12).status, 'launched');
+  assert.equal(evaluateRecurringStatus({ dueDay: 10, launchedMonths: [] }, '2026-12', 12).status, 'overdue');
+  assert.equal(evaluateRecurringStatus({ dueDay: 15, launchedMonths: [] }, '2026-12', 12).status, 'due_soon');
 });
 
 console.log(`\nResumo F6/F7/F8 unitarios: ${passed} passaram.`);

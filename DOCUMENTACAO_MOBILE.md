@@ -10,6 +10,8 @@
 - **Segurança de credenciais:** `expo-secure-store` (Keychain no iOS, Keystore no Android)
 - **Persistência offline:** `@react-native-async-storage/async-storage` (cache isolado por `user_id` + fila `_dirty` + preferências de tema)
 - **Conectividade:** `@react-native-community/netinfo`
+- **Glass Effect oficial:** `expo-glass-effect` (`~58.0.6`) encapsulado em `mobile/src/components/GlassSurface.tsx` (`GlassView` + `isLiquidGlassAvailable()` no iOS 26+ com fallback translúcido coerente no Android/Web)
+- **Navegação Sliding Pill:** `SlidingPillTabBar` em `mobile/app/(tabs)/_layout.tsx` com indicador deslizante `Animated.spring` sincronizado com a aba ativa e superfície `GlassSurface`
 - **Gráficos e ícones nativos:** `react-native-svg` + `@expo/vector-icons` (Ionicons) — **sem WebView**
 - **Exportação nativa:** `expo-file-system` + `expo-sharing`
 

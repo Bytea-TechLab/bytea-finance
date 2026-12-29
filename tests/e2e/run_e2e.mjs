@@ -105,7 +105,7 @@ async function waitForText(cdp, sid, substr, timeoutMs = 8000) {
     await new Promise((r) => setTimeout(r, 150));
   }
   const last = await cdp.evalJs(sid, 'document.body.innerText');
-  throw new Error(`Timeout esperando texto "${substr}". Atual: ${String(last).slice(0, 200)}`);
+  throw new Error(`Timeout esperando texto "${substr}". Fim do texto: ${String(last).slice(-280)}`);
 }
 
 async function createIsolatedTab(cdp) {
@@ -327,22 +327,25 @@ try {
   })()`);
   await waitForText(cdp, devB.sessionId, 'Editado Depois B Vence');
 
-  // Ambos voltam online e sincronizam (A sincroniza primeiro, depois B, depois A puxa)
+  // A volta online e sincroniza primeiro, depois B volta online e sincroniza, depois A puxa
   await cdp.send('Network.emulateNetworkConditions', {
     offline: false, latency: 0, downloadThroughput: -1, uploadThroughput: -1,
   }, devA.sessionId);
+  await new Promise((r) => setTimeout(r, 400));
+  await cdp.evalJs(devA.sessionId, `document.getElementById('sync-status-pill').click()`);
+  await new Promise((r) => setTimeout(r, 800));
+  await waitForText(cdp, devA.sessionId, 'Sincronizado');
+
   await cdp.send('Network.emulateNetworkConditions', {
     offline: false, latency: 0, downloadThroughput: -1, uploadThroughput: -1,
   }, devB.sessionId);
+  await new Promise((r) => setTimeout(r, 400));
+  await cdp.evalJs(devB.sessionId, `document.getElementById('sync-status-pill').click()`);
+  await new Promise((r) => setTimeout(r, 800));
+  await waitForText(cdp, devB.sessionId, 'Sincronizado');
 
   await cdp.evalJs(devA.sessionId, `document.getElementById('sync-status-pill').click()`);
-  await new Promise((r) => setTimeout(r, 700));
-  await waitForText(cdp, devA.sessionId, 'Sincronizado');
-  await cdp.evalJs(devB.sessionId, `document.getElementById('sync-status-pill').click()`);
-  await new Promise((r) => setTimeout(r, 700));
-  await waitForText(cdp, devB.sessionId, 'Sincronizado');
-  await cdp.evalJs(devA.sessionId, `document.getElementById('sync-status-pill').click()`);
-  await new Promise((r) => setTimeout(r, 700));
+  await new Promise((r) => setTimeout(r, 800));
   await waitForText(cdp, devA.sessionId, 'Editado Depois B Vence');
   pass('F5: Conflito offline em A e B -> vence a ultima edicao (LWW)');
 

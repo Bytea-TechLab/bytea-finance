@@ -16,10 +16,13 @@
 ## 2. Usando no dia a dia (Online e Offline)
 
 - **Início (Dashboard):**
-  - Veja **Saldo do mês** (com botão de olho `👁` para ocultar/mostrar valores em locais públicos), **Receitas**, **Média diária** e **Despesas do mês** (com comparativo do mês anterior).
+  - Veja **Saldo do mês** (com botão de olho `👁` para ocultar/mostrar valores em locais públicos), **Receitas**, **Média diária**, **Despesas do mês** (com comparativo do mês anterior), **Gastos por categoria**, **Metas do mês** e **Últimas movimentações** (acesso rápido aos 5 últimos lançamentos).
   - Use os 4 botões circulares rápidos: **Despesa**, **Receita**, **Metas** e **Resumos**.
   - Navegue entre meses com `<` e `>`.
   - No celular, puxe a tela para baixo (*pull-to-refresh*) ou toque no indicador de status no topo para sincronizar imediatamente.
+- **Instalação como PWA (sem loja de apps):**
+  - **Android / Chrome / Edge:** toque em **Instalar** no banner exibido pelo navegador para adicionar o **Bytea Finance** à tela inicial em modo tela cheia (`standalone`).
+  - **iPhone / iPad (Safari):** toque em **Compartilhar → Adicionar à Tela de Início** seguindo o aviso exibido pelo app.
 - **Lançar (`+`):**
   - Escolha **Despesa** ou **Receita**.
   - Digite o valor no **teclado numérico integrado** (não aceita letras).
@@ -30,9 +33,11 @@
   - Toque em qualquer lançamento para editar ou excluir (com opção **Desfazer**).
 - **Resumos (Mensal e Anual):**
   - Alterne entre **Mensal** (totais, maior despesa, gastos por categoria e método) e **Anual** (gráfico receita × despesa mês a mês e ranking anual por categoria).
-- **Metas:**
-  - Defina um limite mensal padrão (para todos os meses) ou específico para um único mês.
-  - A barra muda para **amarelo** ao passar de **80%** e **vermelho** ao atingir **100%**.
+- **Metas e Planejamento (`#/metas`):**
+  - **Metas por categoria:** limite mensal padrão (para todos os meses) ou específico para um mês, com alertas visuais em **80%** e **100%**.
+  - **5 Contas da Paz Financeira:** referência educativa (não obrigatória e nunca bloqueante) com percentuais e meses de reserva personalizáveis (padrão sugerido: 50% fixas, 30% lazer, 20% investir, 6× reserva, 93× independência).
+  - **Desafio dos Quadradinhos:** configure quantidade de quadradinhos, modo progressivo (`1..N`, ex.: `1..283 = R$ 40.186`) ou valor fixo por quadradinho, frequência e acompanhe o histórico de contribuições sem contar duas vezes.
+  - **Contas Recorrentes:** cadastre despesas e receitas recorrentes com dia de vencimento, acompanhe alertas de vencimento/atraso e lance no mês atual com 1 toque (bloqueia lançamento duplicado no mesmo mês).
 - **Ajustes:**
   - Gerencie categorias e métodos (itens em uso devem ser **Arquivados** para preservar o histórico).
   - Escolha o tema (**Claro**, **Escuro** ou **Automático**).
