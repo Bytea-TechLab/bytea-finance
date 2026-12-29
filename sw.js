@@ -1,7 +1,7 @@
 // Service Worker do App de Financas Pessoais (offline-first).
 // Versao do cache acompanha APP_VERSION em js/config.js.
 
-const CACHE_NAME = 'financas-static-2.0.2';
+const CACHE_NAME = 'financas-static-2.0.3';
 
 const PRECACHE_URLS = [
   './',
@@ -47,7 +47,9 @@ const PRECACHE_URLS = [
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(PRECACHE_URLS))
+    caches.open(CACHE_NAME).then((cache) =>
+      cache.addAll(PRECACHE_URLS.map((url) => new Request(url, { cache: 'reload' })))
+    )
   );
   // Nao chamar skipWaiting() automaticamente para nao recarregar no meio de um lancamento.
 });
