@@ -1,7 +1,7 @@
 // Service Worker do App de Financas Pessoais (offline-first).
 // Versao do cache acompanha APP_VERSION em js/config.js.
 
-const CACHE_NAME = 'financas-static-2.0.0';
+const CACHE_NAME = 'financas-static-2.0.1';
 
 const PRECACHE_URLS = [
   './',

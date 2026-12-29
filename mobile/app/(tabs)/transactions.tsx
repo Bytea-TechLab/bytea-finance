@@ -206,7 +206,7 @@ export default function TransactionsScreen() {
 
 const styles = StyleSheet.create({
   safe: { flex: 1 },
-  scroll: { padding: 16, gap: 14, paddingBottom: 32 },
+  scroll: { padding: 16, gap: 14, paddingBottom: 112 },
   monthBar: {
     flexDirection: 'row',
     alignItems: 'center',

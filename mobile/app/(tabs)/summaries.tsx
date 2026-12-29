@@ -200,7 +200,7 @@ export default function SummariesScreen() {
 
 const styles = StyleSheet.create({
   safe: { flex: 1 },
-  scroll: { padding: 16, gap: 14, paddingBottom: 32 },
+  scroll: { padding: 16, gap: 14, paddingBottom: 112 },
   segmented: { flexDirection: 'row', borderRadius: RADIUS.pill, borderWidth: 1, padding: 4, gap: 4 },
   segBtn: { flex: 1, minHeight: 40, borderRadius: RADIUS.pill, alignItems: 'center', justifyContent: 'center' },
   navBar: {

@@ -45,18 +45,18 @@ function SlidingPillTabBar({ state, navigateToTab, navigation }: CustomTabBarPro
     Animated.spring(translateX, {
       toValue: state.index * slotWidth,
       useNativeDriver: true,
-      tension: 120,
-      friction: 15,
+      tension: 145,
+      friction: 16,
     }).start();
   }, [state.index, slotWidth, translateX]);
 
   return (
     <View
+      pointerEvents="box-none"
       style={[
         styles.dockWrap,
         {
           paddingBottom: Math.max(10, insets.bottom),
-          backgroundColor: colors.bg,
         },
       ]}
     >
@@ -64,12 +64,7 @@ function SlidingPillTabBar({ state, navigateToTab, navigation }: CustomTabBarPro
         glassStyle="regular"
         interactive
         onLayout={(e) => setBarWidth(e.nativeEvent.layout.width)}
-        style={[
-          styles.dock,
-          {
-            borderColor: colors.border,
-          },
-        ]}
+        style={styles.dock}
       >
         {slotWidth > 0 ? (
           <Animated.View
@@ -178,8 +173,13 @@ export default function TabsLayout() {
 
 const styles = StyleSheet.create({
   dockWrap: {
-    paddingHorizontal: 12,
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    bottom: 0,
+    paddingHorizontal: 14,
     paddingTop: 6,
+    backgroundColor: 'transparent',
   },
   dock: {
     position: 'relative',
@@ -189,11 +189,11 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     paddingHorizontal: 6,
     paddingVertical: 5,
-    shadowColor: '#0e1015',
-    shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.1,
-    shadowRadius: 14,
-    elevation: 6,
+    shadowColor: '#0D1117',
+    shadowOffset: { width: 0, height: 10 },
+    shadowOpacity: 0.22,
+    shadowRadius: 20,
+    elevation: 12,
   },
   slidingPill: {
     position: 'absolute',
@@ -201,6 +201,11 @@ const styles = StyleSheet.create({
     bottom: 5,
     left: 6,
     borderRadius: RADIUS.pill,
+    shadowColor: '#3D7BFF',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.38,
+    shadowRadius: 10,
+    elevation: 6,
   },
   tabItem: {
     flex: 1,

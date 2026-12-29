@@ -18,6 +18,7 @@ import { currentMonthKey, formatDateBr, formatTimeHm, monthLabel, shiftMonth } f
 import { formatCents } from '../../src/utils/money';
 import { MoneySplit } from '../../src/components/MoneySplit';
 import { CumulativeLineChart, DonutChart, HorizontalBarList } from '../../src/components/Charts';
+import { AnimatedEntry } from '../../src/components/AnimatedEntry';
 import { RADIUS } from '../../src/theme/tokens';
 
 export default function DashboardScreen() {
@@ -75,6 +76,7 @@ export default function DashboardScreen() {
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.accent} />}
       >
         {/* Cabecalho */}
+        <AnimatedEntry delay={0} offsetY={10}>
         <View style={styles.headerRow}>
           <Text style={[styles.greeting, { color: colors.text }]}>
             {firstName ? `Olá, ${firstName}` : 'Visão geral'}
@@ -109,6 +111,7 @@ export default function DashboardScreen() {
             </Text>
           </Pressable>
         </View>
+        </AnimatedEntry>
 
         {syncStatus === 'auth_expired' ? (
           <Pressable
@@ -339,6 +342,7 @@ export default function DashboardScreen() {
                 })()}
 
                 {/* Evolucao diaria */}
+                <AnimatedEntry delay={120} offsetY={14}>
                 <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
                   <Text style={[styles.cardTitle, { color: colors.text }]}>Evolução diária acumulada</Text>
                   <CumulativeLineChart current={stats.cumulative_current} previous={stats.cumulative_prev} />
@@ -351,6 +355,7 @@ export default function DashboardScreen() {
                     </Text>
                   </View>
                 </View>
+                </AnimatedEntry>
               </>
             )}
           </>
@@ -362,7 +367,7 @@ export default function DashboardScreen() {
 
 const styles = StyleSheet.create({
   safe: { flex: 1 },
-  scroll: { padding: 16, gap: 14, paddingBottom: 32 },
+  scroll: { padding: 16, gap: 14, paddingBottom: 112 },
   headerRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   greeting: { fontSize: 24, fontWeight: '700', letterSpacing: -0.5 },
   syncPill: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: RADIUS.pill },

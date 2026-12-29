@@ -11,7 +11,7 @@ import { navigate } from '../../router.js';
 import { clear, colorDot, el, moneySplitNode, svgIcon } from '../../util/dom.js';
 import { formatCents } from '../../util/money.js';
 import { currentMonthKey, formatDateBr, monthLabel, shiftMonth } from '../../util/date.js';
-import { createHtmlLegend, destroyAllCharts, mountChart } from '../charts.js';
+import { createHtmlLegend, destroyAllCharts, makeVerticalGradient, mountChart } from '../charts.js';
 
 export async function renderDashboardScreen(container) {
   destroyAllCharts();
@@ -205,9 +205,13 @@ export async function renderDashboardScreen(container) {
             borderWidth: 3,
             borderColor: 'transparent',
             borderRadius: 10,
+            hoverOffset: 8,
           }],
         },
-        options: { cutout: '72%' },
+        options: {
+          cutout: '73%',
+          interaction: { mode: 'nearest', intersect: true },
+        },
       });
     }
 
@@ -327,9 +331,10 @@ export async function renderDashboardScreen(container) {
           datasets: [{
             label: 'Despesas',
             data: stats.byMethod.map((m) => m.amount_cents / 100),
-            backgroundColor: stats.byMethod.map((m, idx) => (idx === 0 ? '#0d1117' : idx === 1 ? '#3d7bff' : m.color)),
+            backgroundColor: stats.byMethod.map((m, idx) => (idx === 0 ? '#3d7bff' : idx === 1 ? '#0d1117' : m.color)),
             borderRadius: 12,
             borderSkipped: false,
+            maxBarThickness: 44,
           }],
         },
         options: {
@@ -351,19 +356,26 @@ export async function renderDashboardScreen(container) {
             label: monthLabel(stats.month),
             data: stats.cumulativeCurrent.map((v) => (v === null ? null : v / 100)),
             borderColor: '#3d7bff',
-            backgroundColor: 'rgba(61, 123, 255, 0.14)',
-            tension: 0.38,
+            backgroundColor: makeVerticalGradient(lineCanvas, 'rgba(61, 123, 255, 0.28)', 'rgba(61, 123, 255, 0.0)'),
+            borderWidth: 3,
+            tension: 0.4,
             fill: true,
-            pointRadius: 2,
+            pointRadius: 0,
+            pointHoverRadius: 6,
+            pointHoverBackgroundColor: '#3d7bff',
+            pointHoverBorderColor: '#ffffff',
+            pointHoverBorderWidth: 2,
           },
           {
             label: monthLabel(stats.prevMonth),
             data: stats.cumulativePrev.map((v) => (v === null ? null : v / 100)),
-            borderColor: '#9ca3af',
+            borderColor: '#94a3b8',
+            borderWidth: 2,
             borderDash: [5, 4],
-            tension: 0.38,
+            tension: 0.4,
             fill: false,
             pointRadius: 0,
+            pointHoverRadius: 4,
           },
         ],
       },
