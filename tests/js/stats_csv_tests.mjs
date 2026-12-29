@@ -2,6 +2,13 @@
 import assert from 'node:assert/strict';
 import { computeMonthlyDashboard, computeYearlySummary, resolveEffectiveBudgets } from '../../js/stats.js';
 import { exportTransactionsCsv, parseCsvText, previewCsvImport, sanitizeCsvCell } from '../../js/csv.js';
+import {
+  challengeTotalCents,
+  computeChallengeProgress,
+  computeFiveRules,
+  pickSuggestedNumber,
+  targetNForGoalCents,
+} from '../../js/planning.js';
 
 let passed = 0;
 function test(name, fn) {
@@ -161,6 +168,28 @@ test('F8: CSV malformado nao quebra e relata linhas invalidas', () => {
   });
   assert.equal(preview.valid.length, 1);
   assert.equal(preview.invalid.length, 2);
+});
+
+test('Planejamento: 5 contas da paz financeira (salario R$ 5.000)', () => {
+  const r = computeFiveRules(500000);
+  assert.equal(r.fixedCents, 250000);         // R$ 2.500
+  assert.equal(r.leisureCents, 150000);       // R$ 1.500
+  assert.equal(r.investCents, 100000);        // R$ 1.000
+  assert.equal(r.emergencyCents, 3000000);    // R$ 30.000
+  assert.equal(r.independenceCents, 46500000);// R$ 465.000
+});
+
+test('Planejamento: desafio 1..283 soma R$ 40.186 e calcula N para meta', () => {
+  assert.equal(challengeTotalCents(283), 4018600);
+  assert.equal(targetNForGoalCents(4000000), 283);
+  assert.equal(targetNForGoalCents(3000000), 245); // 245*246/2 = R$ 30.135
+
+  const prog = computeChallengeProgress(283, [1, 2, 50, 283]);
+  assert.equal(prog.savedCents, 33600); // 1+2+50+283 = R$ 336
+  assert.equal(prog.checkedCount, 4);
+  assert.equal(prog.remainingCount, 279);
+  assert.equal(pickSuggestedNumber(283, prog.checkedSet, 'small'), 3);
+  assert.equal(pickSuggestedNumber(283, prog.checkedSet, 'large'), 282);
 });
 
 console.log(`\nResumo F6/F7/F8 unitarios: ${passed} passaram.`);
